@@ -172,7 +172,7 @@ def main():
         print(f"{symbol}: {len(trades)} trades | líquido R$ {net:.2f} | "
               f"acerto {wins}/{len(trades)}")
     total = sum(t["pnl"] for t in all_trades)
-    print(f"TOTAL: {len(all_trades)} trades | resultado líquido R$ {total:.2f}")
+    print(f"SOMA ISOLADA (não é carteira): {len(all_trades)} trades | R$ {total:.2f}")
     print("ATENÇÃO: simulação histórica não garante resultado futuro; "
           "não representa execução real nem deve ser usada como promessa de lucro.")
 
