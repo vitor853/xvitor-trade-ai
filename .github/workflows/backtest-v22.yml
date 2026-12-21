@@ -1,0 +1,50 @@
+name: Baixar dados e testar V2.2
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Dias de histórico (30 a 365)"
+        required: true
+        default: "365"
+        type: choice
+        options:
+          - "90"
+          - "180"
+          - "365"
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          ref: v2.2-lab
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependência
+        run: python -m pip install requests
+
+      - name: Baixar candles públicos de 5 minutos
+        run: python research/download_binance.py --days "${{ inputs.days }}" --output research/candles_5m.csv
+
+      - name: Executar backtest V2.2
+        run: python research/backtest_v22.py research/candles_5m.csv | tee research/resultado_v22.txt
+
+      - name: Guardar CSV e resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: xvitor-trade-v22-dados-e-resultado
+          path: |
+            research/candles_5m.csv
+            research/resultado_v22.txt
+          retention-days: 14
