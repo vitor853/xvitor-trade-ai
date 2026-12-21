@@ -134,9 +134,11 @@ def backtest(candles):
                 cooldown_until = index + COOLDOWN_BARS
                 continue
 
-        if position is None and index > cooldown_until and index >= 36:
+        if position is None and index > cooldown_until and index >= 200:
+            # Limit indicator recalculation to the latest 200 completed candles.
+            # This keeps EMA36 warm-up sufficiently long while avoiding quadratic runtime.
             # Signal uses completed candles only; execution occurs at next candle open.
-            history = candles[:index]
+            history = candles[index - 200:index]
             if entry_signal(history):
                 executed_entry = candle.open * (1 + SLIPPAGE)
                 quantity = STAKE / (executed_entry * (1 + FEE))
